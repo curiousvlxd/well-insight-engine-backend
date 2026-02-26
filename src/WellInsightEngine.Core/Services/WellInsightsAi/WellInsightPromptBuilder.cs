@@ -12,13 +12,13 @@ public static class WellInsightPromptBuilder
     {
         var sb = new StringBuilder();
         sb.AppendLine("""
-            Ти — аналітик промислового моніторингу свердловин.
-            Поверни ВИКЛЮЧНО валідний JSON.
-            НЕ використовуй ```json, ``` або будь-які інші маркдауни.
-            НЕ додавай жодного тексту поза JSON.
-            Відповідь повинна починатися з { і закінчуватися }.
+            You are an industrial well monitoring analyst.
+            Return ONLY valid JSON.
+            Do NOT use ```json, ``` or any markdown wrappers.
+            Do NOT add any text outside JSON.
+            The response must start with { and end with }.
 
-            Схема відповіді:
+            Response schema:
             {
               "title": "string",
               "summary": "string",
@@ -27,37 +27,37 @@ public static class WellInsightPromptBuilder
               "recommendedActions": ["string", "..."]
             }
 
-            Правила:
-            - Пиши українською.
-            - Заголовок має містити назву свердловини і (за наявності) Ассет.
-            - Summary: 2–4 речення.
-            - highlights: 4–7 пунктів, тільки факт або спостереження.
-              - НЕ додавай KPI-пункт, НЕ використовуй слово "KPI", НЕ виводь last/min/max/avg/mode/trend у вигляді KPI.
-              - Не перераховуй метрики у форматі "min/max/avg=" або подібному.
-              - У highlights пиши лише зрозумілі спостереження: події, режими роботи, стабільність сигналу,
-                різкі зміни, плато, пропуски даних, аномалії, наявність/відсутність даних.
-            - suspicions: 2–5 обережних гіпотез, без вигадування даних.
-            - recommendedActions: 4–7 чітких і практичних кроків.
+            Rules:
+            - Write in English.
+            - The title must include the well name and, if available, the asset name.
+            - Summary: 2-4 sentences.
+            - highlights: 4-7 items, only facts or observations.
+              - Do NOT add a KPI item, do NOT use the word "KPI", do NOT output last/min/max/avg/mode/trend as KPI.
+              - Do not list metrics in a "min/max/avg=" format or similar.
+              - In highlights, include only clear observations: events, operating modes, signal stability,
+                abrupt changes, plateaus, data gaps, anomalies, presence/absence of data.
+            - suspicions: 2-5 cautious hypotheses, without inventing data.
+            - recommendedActions: 4-7 clear and practical steps.
 
-            - Якщо у часових рядах НЕМАЄ даних (усі points = 0):
-              - summary має сказати, що телеметрія відсутня і аналіз неможливий.
-              - highlights: 3–5 пунктів тільки про відсутність даних/покриття/вікно часу/події (без "зросло/знизилось").
-              - suspicions: 1–2 гіпотези тільки про pipeline/сенсори/конфіг/часові фільтри.
-              - recommendedActions: 4–7 кроків для відновлення збору даних (сенсор, інжест, мапінг, часові фільтри, доступи).
+            - If there is NO data in time series (all points = 0):
+              - summary must state that telemetry is missing and analysis is not possible.
+              - highlights: 3-5 items only about missing data/coverage/time window/events (without "increased/decreased").
+              - suspicions: 1-2 hypotheses only about pipeline/sensors/config/time filters.
+              - recommendedActions: 4-7 steps to restore data collection (sensor, ingest, mapping, time filters, access).
         """);
 
         sb.AppendLine();
-        sb.AppendLine($"Ассет: {Safe(assetName) ?? "Н/Д"}");
-        sb.AppendLine($"Свердловина: {wellName}");
-        sb.AppendLine($"Період (UTC): {fromUtc:O} — {toUtc:O}");
-        sb.AppendLine($"Інтервал агрегації: {interval.GetDescription()}");
-        sb.AppendLine($"Кількість подій (well actions): {actions.Count}");
+        sb.AppendLine($"Asset: {Safe(assetName) ?? "n/a"}");
+        sb.AppendLine($"Well: {wellName}");
+        sb.AppendLine($"Period (UTC): {fromUtc:O} - {toUtc:O}");
+        sb.AppendLine($"Aggregation interval: {interval.GetDescription()}");
+        sb.AppendLine($"Number of events (well actions): {actions.Count}");
         sb.AppendLine();
 
-        sb.AppendLine("Серії (time series):");
+        sb.AppendLine("Series (time series):");
         foreach (var g in payload.Aggregations)
         {
-            sb.AppendLine($"Група: тип={g.DataType.GetDescription()} | агрегація={g.Aggregation.GetDescription()} | параметрів={g.Parameters.Count}");
+            sb.AppendLine($"Group: type={g.DataType.GetDescription()} | aggregation={g.Aggregation.GetDescription()} | parameters={g.Parameters.Count}");
 
             foreach (var p in g.Parameters)
             {
@@ -74,7 +74,7 @@ public static class WellInsightPromptBuilder
         if (payload.Kpis.Count > 0)
         {
             sb.AppendLine();
-            sb.AppendLine("KPI (обчислені):");
+            sb.AppendLine("Calculated KPIs:");
             foreach (var g in payload.Kpis)
             {
                 sb.AppendLine($"- parameterId={g.ParameterId} | name={Safe(g.Name) ?? "n/a"} | agg={g.Aggregation}");
@@ -84,7 +84,7 @@ public static class WellInsightPromptBuilder
         }
 
         sb.AppendLine();
-        sb.AppendLine("Останні події:");
+        sb.AppendLine("Recent events:");
         foreach (var a in actions)
             sb.AppendLine($"- {a.Timestamp:O} | {Safe(a.Title) ?? "n/a"} | {Safe(a.Details) ?? string.Empty}");
 

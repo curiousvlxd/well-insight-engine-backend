@@ -41,7 +41,7 @@ public sealed record WellInsightAiEnvelope
             : Summary.Trim();
     }
     
-    private const string DefaultSummary = "Згенерований інсайт на основі агрегацій та подій.";
-    private const string TitleTemplate = "Інсайт: {0} ({1})";
-    private const string TitleWithAssetTemplate = "Інсайт: {0} | Ассет {1} ({2})";
+    private const string DefaultSummary = "Generated insight based on aggregations and events.";
+    private const string TitleTemplate = "Insight: {0} ({1})";
+    private const string TitleWithAssetTemplate = "Insight: {0} | Asset {1} ({2})";
 }
